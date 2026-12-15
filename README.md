@@ -4,9 +4,11 @@
 
 [Download Complete](https://github.com/stefanomontella/StreamDeckPZ-Base/releases/latest) | [Steam Workshop bridge](https://steamcommunity.com/sharedfiles/filedetails/?id=3812767649)
 
+**Build 42.23 compatibility:** update the plugin to **0.8.1**. The plugin now finds `state.json` in `mod_storage/streamdeckpz/StreamDeckPZ` as well as the previous `Lua/StreamDeckPZ` directory on Windows and macOS. Leave `statePath` empty for automatic detection. You do not need to edit plugin.js.
+
 The repository keeps its original StreamDeckPZ-Base name. The latest release contains Complete; the four-action Base package is also retained.
 
-Version **0.8.0.0** — Free download - all 13 action types
+Version **0.8.1.0** — Free download - all 13 action types
 
 This download contains the **Complete Stream Deck plugin** and the **Stream Deck PZ Bridge** game mod.
 
@@ -41,7 +43,7 @@ No Node.js, npm or compilation is required for this download.
 
 ## Install the game mod
 
-Subscribe to the linked Steam Workshop mod and enable **Stream Deck PZ Bridge** in your single-player save. Create `Zomboid/Lua/StreamDeckPZ` in your user folder before playing.
+Subscribe to the linked Steam Workshop mod and enable **Stream Deck PZ Bridge** in your single-player save. On builds before 42.23, create `Zomboid/Lua/StreamDeckPZ` in your user folder before playing. Build 42.23 writes under `Zomboid/mod_storage/streamdeckpz` instead.
 
 For manual installation, close Project Zomboid and extract the ZIP; do not run the installer from inside an archive. Choose either Workshop or manual installation to avoid duplicate copies of the same bridge.
 
@@ -54,14 +56,17 @@ Copy-Item -LiteralPath '.\mods\StreamDeckPZ' -Destination $modDestination -Recur
 New-Item -ItemType Directory -Path (Join-Path $env:USERPROFILE 'Zomboid\Lua\StreamDeckPZ') -Force | Out-Null
 ```
 
-Alternatively, copy `mods/StreamDeckPZ` to your user's `Zomboid/mods` directory manually and create `Zomboid/Lua/StreamDeckPZ`.
+Alternatively, copy `mods/StreamDeckPZ` to your user's `Zomboid/mods` directory manually and, for builds before 42.23, create `Zomboid/Lua/StreamDeckPZ`.
 
-On macOS, copy the same mod folder to `~/Zomboid/mods` and create `~/Zomboid/Lua/StreamDeckPZ`. The paths assume the game's default user directory.
+On macOS, copy the same mod folder to `~/Zomboid/mods` and, for builds before 42.23, create `~/Zomboid/Lua/StreamDeckPZ`. The paths assume the game's default user directory.
 
 Open the game, enable **Stream Deck PZ Bridge** in Mods and load a single-player save. The bridge writes `state.json` about once per real second to:
 
-- Windows: `%USERPROFILE%\Zomboid\Lua\StreamDeckPZ\state.json`
-- macOS: `~/Zomboid/Lua/StreamDeckPZ/state.json`
+- **42.23+ Windows**: `%USERPROFILE%\Zomboid\mod_storage\streamdeckpz\StreamDeckPZ\state.json`
+- **42.23+ macOS**: `~/Zomboid/mod_storage/streamdeckpz/StreamDeckPZ/state.json`
+- **Earlier builds**: `Zomboid/Lua/StreamDeckPZ/state.json` under the same user home.
+
+Plugin **0.8.1** checks both layouts automatically on Windows and macOS, selects the newest valid non-stale export, and notices a newly created storage folder without restarting. Leave `statePath` empty for automatic detection. A leftover legacy JSON cannot hide a newer export.
 
 An already installed bridge exporting Health and Fatigue can be reused. You do not need a second mod when switching editions.
 
@@ -72,13 +77,13 @@ An already installed bridge exporting Health and Fatigue can be reused. You do n
 3. Open **Project Zomboid Status Complete** and drag the desired actions onto keys.
 4. Select a key to change colours, percentage visibility, thresholds and alarms. Changes apply immediately; game restart is not required for key settings.
 
-The plugin defaults to the `state.json` path above. For a custom game user directory, edit `config.json` in the installed plugin folder, set `statePath` to an absolute JSON file path, and restart Stream Deck. On Windows the plugin folder is `%APPDATA%\Elgato\StreamDeck\Plugins\com.streamdeckpz.status.sdPlugin`; on macOS it is `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.streamdeckpz.status.sdPlugin`.
+With `statePath` empty, the plugin automatically checks the paths above. An explicit path is exclusive and disables automatic detection. For a custom game user directory, edit `config.json` in the installed plugin folder, set `statePath` to an absolute JSON file path, and restart Stream Deck. On Windows the plugin folder is `%APPDATA%\Elgato\StreamDeck\Plugins\com.streamdeckpz.status.sdPlugin`; on macOS it is `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.streamdeckpz.status.sdPlugin`.
 
 Base and Complete have separate plugin/action identifiers and can coexist. Moving from Base to Complete requires assigning the Complete actions and copying any preferred per-key settings. Updating an existing Complete plugin preserves its action identifiers.
 
 ## Troubleshooting and limits
 
-- **Game not detected**: load an active save and check `state.json` is updating. Keys become grey after about five seconds without a fresh export. Check the configured path if your game uses a custom user directory.
+- **Game not detected**: load an active save and check `state.json` is updating. Keys become grey after about five seconds without a fresh export. If the issue began after upgrading to 42.23, update the plugin to 0.8.1 or later and leave `statePath` empty. Check the configured path if your game uses a custom user directory.
 - **A reading shows `?`**: the installed mod/build may not provide that value. Check `Zomboid/console.txt` for `[StreamDeckPZ]` messages. Unavailable values are not reported as zero.
 - Health/Fatigue require a recent bridge. Hunger and thirst percentages indicate need; 20% can already correspond to the game's first red moodle.
 - Complete's Clock requires a worn watch. Local air temperature may differ slightly in formatting or refresh timing from the game's display.
